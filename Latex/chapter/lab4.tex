@@ -1,0 +1,199 @@
+\chapter{lab4 链表的重构}
+\begin{center}
+    \textcolor[RGB]{255, 0, 0}{\faHeart}无畏孤单，因为这个世界上，肯定有一个人正努力的走向你.\textcolor[RGB]{255, 0, 0}{\faHeart}
+\end{center}
+\rightline{——《龙猫》}
+\vspace{-5pt}
+\begin{center}
+    \pgfornament[width=0.36\linewidth,color=lsp]{88}
+\end{center}
+
+
+\section{介绍}
+    指针是c++中一个老生常谈的话题，管理不好可能会有内存泄漏的风险，比如不及时释放指针，但也因为诞生了很多著名的数据结构，比如链表、二叉树等，本实验将着重
+    构造一个能够稳定运行的双向链表代码。
+
+\subsection{项目}
+    下载lab4.rar文件后，你将看到以下的结构目录:
+    \begin{itemize}
+        \item cmake-build-debug
+        \item CMakeLists.txt
+        \item Lab4.cpp
+        \item Lab4demo.cpp
+    \end{itemize}
+\subsection{学习内容}
+    \begin{itemize}
+        \item 理解指针的含义
+        \item 学会使用单链表的基本操作
+        \item 对比基本的时间复杂度
+    \end{itemize}
+
+\subsection{完成内容}
+    根据已有的无头结点的链表，逐步实现一个双链表的插入，删除，遍历操作。
+
+\subsection{链表介绍}
+    链表（Linked List）是一种常见的基础数据结构，是一种线性表，但是并不会按线性的顺序存储数据，而是在每一个节点里存到下一个节点的指针（Pointer）。
+    链表是由数据域和指针域两部分组成的，它的组成结构如下：
+    \begin{figure}[h]
+    \centering
+    \includegraphics[width=0.6\textwidth]{img/image.png}
+    \caption{链表结构图}
+    \label{fig:example}
+\end{figure}
+
+\section{Getting Started}
+    
+\subsection{Phrase 1}
+    此阶段我们先阅读demo文件中的代码(读代码也是程序员的基本能力),如果有不会的需要及时提问，或者上网查询。
+
+
+\begin{macboxd}{}
+    \begin{lstlisting}
+struct Node{
+    int data;
+    Node* next;
+    Node(int val = 0) : data(val), next(nullptr) {}
+};
+    \end{lstlisting}
+\end{macboxd}
+上方这段代码用结构体写了一个简单的节点，int data相信不用多说
+\begin{itemize}
+\item 有一个新的变量，叫做Node*,他的作用就是
+帮助我们指向下一个节点域，我们可以通过Node->next这样的操作来访问下一个节点，那么Node->next->data就是下一个节点的
+具体值,这就是指针的本质，可以存放下一个节点的地址，然后通过寻址访问。
+\item 还有一个新的语法是Node(),直接以结构体的名字来命名的函数，我们将其称为构造函数，可以通过在创建变量时，让程序
+帮我们去初始化我们需要的变量。
+\item Node():data(val) 意味着可以将val赋值给data ,等价于Node() \{data = val;\}
+\item nullptr: C++11引入的新关键字能够将一个指针指向空，避免野指针的出现。
+\end{itemize}
+
+\begin{macboxd}{}
+    \begin{lstlisting}
+Node* createList() {
+    Node* head = new Node(); // 带头结点
+    head->next = nullptr;
+    return head;
+}
+    \end{lstlisting}
+\end{macboxd}
+上方这段代码是需要我们先去创建一个空的头结点:创建后生成的是(head)[val = 0| nullptr] -> [???] 返回我们头结点所在的位置。
+
+创建结束之后我们需要往头结点之后插入值。如何实现插入呢?链表是不支持随机位置插入的，我们需要一步一步走，直到走到next为nullptr的节点位置，然后将val赋值。
+\begin{macboxd}{}
+    \begin{lstlisting}
+// 尾插法建立链表
+void buildListTail(Node* head, int n) {
+    Node* tail = head;
+    for (int i = 0; i < n; i++) {
+        int val;
+        cin >> val;
+        Node* newNode = new Node(val); // 创建一个节点，值为val
+        tail->next = newNode;
+        tail = newNode;// tail = tail->next 
+    }
+    tail->next = nullptr;
+}
+    \end{lstlisting}
+\end{macboxd}
+上面的代码可能会有下面的疑惑
+\begin{itemize}
+    \item 为什么需要tail指针,请时刻记住head指针是永远不能移动的，否则会丢失，地址的遍历不会
+    像数组一样，数组想在哪个位置遍历就在哪个位置遍历，因为地址就在那里定死了，然后指针不一样，一旦动了头指针就找不到了
+    所以需要一个tail来跟踪每个位置，让tail往后移动就可以了。
+    \item 如何加节点，首先得创建一个值为val的节点，然后让tail的next变成我们新节点，因为此时tail是前一个节点，然后tail往后移动就可以了，这里可以使用
+    tail = newNode ,也可以使用tail=tail->next ; 
+\end{itemize}
+
+如果这里没有理解，请不要迅速往下看，请搞懂指针的指向关系
+
+
+\subsection{Phrase 2}
+    
+既然我们已经知道了如此多的单词极其数量，接下来肯定是对其进行分析，请找出数量最多的单词，变量的使用请根据前后文自行判断,有些输入已经做好的。
+
+现在问题来了，如何遍历一个Map呢？那你是否对之前的vector熟悉呢？举一反三，是否能够通过迭代器和for遍历来进行操作呢？
+答案是肯定的，由于我们这里是遍历所有的，所有我们采用后者，但是问题又来了，我们从map中取出来的每个元素是什么呢？vector取出来的都是int，double这些常用数据类型
+这里进一步体现了c++11的便捷操作，auto关键字，不需要在意中间变量的类型,只需要用auto进行自动类型推导即可。
+\begin{macboxd}{}
+    \begin{lstlisting}
+    for(auto c : mp){
+        cout << c.first << " " << c.second << endl ;
+    }
+    \end{lstlisting}
+\end{macboxd}
+这样我们巧妙的跳过了中间变量c的类型，成功的使用了first 和second.
+
+接下来请使用for遍历的方式，遍历所有“中间变量”，来找到最大的单词和数量吧。
+
+
+\subsection{Phrase 3}
+
+    将最大数量的单词字符串翻转，并且统计每个字母的个数
+
+翻转过程推荐两个操作:
+
+1. 调用algorithm中的reverse()函数,reverse( BidirIt first, BidirIt last )其中该函数有两个参数，第一个为头指针，第二个为尾指针，获取方式同vector
+
+2. 使用双指针的方式，i指向字符串头，j指向字符串尾,交换两个指向的具体值，然后两个指针向中间靠拢。
+
+
+\subsection{Phrase 4}
+
+现在，请将已经翻转后的单词全部大写，并且移除出现最多的字母(你已经统计过了)，为了方便我们的操作，我们需要使用一些c++库中的东西,
+请参考以下代码
+
+\begin{macboxd}{}
+    \begin{lstlisting}
+#include <iostream>
+#include <algorithm>
+#include <vector>
+using namespace std;
+
+int main() {
+    vector<int> v = {1, 2, 3, 2, 4, 2, 5};
+    auto newEnd = remove(v.begin(), v.end(), 2); 去掉所有的2
+    cout << "after remove: "; 
+    for (int x : v) cout << x << " ";   // 1 3 4 5(迭代器指向这里) 2 2 2        
+    cout << "newEnd 指向索引 " << (newEnd - v.begin()) << endl; //输出5
+    return 0;
+}
+
+    \end{lstlisting}
+\end{macboxd}
+
+字符串也同理，remove只能将所有的某个字母移到最后，然后返回新的迭代器位置.
+
+此时还需要一步,用erase函数来去掉末尾的几个重复的数字
+
+\begin{macboxd}{}
+    \begin{lstlisting}
+#include <iostream>
+#include <algorithm>
+#include <vector>
+using namespace std;
+int main() {
+    vector<int> v = {1, 2, 3, 2, 4, 2, 5};
+    auto newEnd = remove(v.begin(), v.end(), 2); //去掉所有的2
+    cout << "after remove: "; 
+    for (int x : v) cout << x << " ";   // 1 3 4 5(迭代器指向这里) 2 2 2        
+    cout << "newEnd 指向索引 " << (newEnd - v.begin()) << endl; //输出5
+    v.erase(newEnd , v.end()  ); // 去掉末尾的数
+    return 0;
+}
+
+    \end{lstlisting}
+\end{macboxd}
+
+这个实验的知识点就全部讲到这里了，需要能多多理解，不会的可以参考refercences
+\section{submit}
+\subsection{提交地点和方式}
+    请将你的最终代码文件提交到cg平台，需要提交cpp后缀的文件以及txt(打包为压缩包)，其他的文件不需要提交。
+\subsection{credit}
+    请确保所有文件均为自己编写，遇到不会的可以去查询，但是切勿抄袭他人成果，只有自己努力去写了，不会的去问了，才能真正学到很多知识。
+
+\section{References}
+    \begin{itemize}
+        \item \href{https://blog.csdn.net/shuzfan/article/details/53115922?ops_request_misc=elastic_search_misc&request_id=0beff8d78d2e6dfb7343206ea54e5b67&biz_id=0&utm_medium=distribute.pc_search_result.none-task-blog-2~all~sobaiduend~default-1-53115922-null-null.142^v102^pc_search_result_base3&utm_term=Map%E6%93%8D%E4%BD%9C&spm=1018.2226.3001.4187}{C++ Map的使用}
+        \item \href{https://blog.csdn.net/2403_83972754/article/details/147312173?ops_request_misc=&request_id=&biz_id=102&utm_term=C%20++%20String%E6%93%8D%E4%BD%9C&utm_medium=distribute.pc_search_result.none-task-blog-2~all~sobaiduweb~default-0-147312173.142^v102^pc_search_result_base3&spm=1018.2226.3001.4187}{字符串使用技巧}
+        \item \href{https://blog.csdn.net/weixin_42923271/article/details/104914786?ops_request_misc=&request_id=&biz_id=102&utm_term=C%20++%E6%B5%81%E8%AF%BB%E5%86%99%E6%96%87%E4%BB%B6&utm_medium=distribute.pc_search_result.none-task-blog-2~all~sobaiduweb~default-0-104914786.142^v102^pc_search_result_base3&spm=1018.2226.3001.4187}{流读写文件}
+    \end{itemize}

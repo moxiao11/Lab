@@ -1,0 +1,63 @@
+\chapter{lab0-Setup}
+\begin{center}
+    \textcolor[RGB]{255, 0, 0}{\faHeart}无畏孤单，因为这个世界上，肯定有一个人正努力的走向你.\textcolor[RGB]{255, 0, 0}{\faHeart}
+\end{center}
+\rightline{——《龙猫》}
+\vspace{-5pt}
+\begin{center}
+    \pgfornament[width=0.36\linewidth,color=lsp]{88}
+\end{center}
+
+
+\section{个人计算机设置}
+
+\subsection{IDE}
+
+\begin{definition}[IDE] \label{def:int2} 
+IDE 是一种为程序员提供综合软件开发工具的应用程序，它将编程所需的功能集中在一个界面中，方便高效地进行软件开发，也叫集成开发环境
+\end{definition}
+
+    在知识库建立时，助教编写了常用IDE的安装教程，包括CLion、Vscode、Vs和dev-C++，由于助教在研究这些项目时采用的是CLion，若你采用的是其他IDE，还请自行研究如何运行cmake文件，或者通过Ctrl+C/V的方式将代码复制到你的IDE项目文件中，然后书写之后进行提交。
+
+\subsection{查看你的C++版本}
+
+    在实验过程会拓展很多的C++新知识，所以请确保你的C++版本不低于C++20，有的IDE可能在运行过程中会报错，这是正常现象，助教的Vs长时间没更新导致C++17都跑不起来。
+
+\subsection{打开项目}
+ 1. 打开Clion.如果您没有打开项目，请单击"Open"按钮。如果您当前打开了一个项目，请点击"File->Open"。
+
+ 2.查找并选择当前作业的目录，例如对于lab0，您可以选择Lab0-Setup的文件夹目录。
+
+3.打开并设置lab0后，您应该会在左窗格下看到以下文件:
+
+\begin{itemize}
+    \item cmake-build-debug 让项目成功build的文件。
+    \item CMakeLists.txt 一个将所有文件进行编译的文件。
+    \item Lab0.cpp 一个包含您的第一个编程练习的c++文件。
+\end{itemize}
+\section{实验一要求}
+
+\subsection{介绍}
+    由于lab0这是为了确保你的各种配置正常，所以不会出太难的题。在本实验中结束时，您将：
+    \begin{itemize}
+    
+    \item 了解到如何判断一个数的奇偶性
+    \item 了解到如何看文档和注释来进行编写
+    
+    \end{itemize}
+
+\subsection{实现内容}
+
+    \begin{definition}[冰雹猜想] \label{def:int2} 
+    冰雹猜想，又称考拉兹猜想、3n+1猜想，是一个著名的未解决数学问题，它指出：对任意正整数x，若x是偶数，则执行$\frac{x}{2}$的操作；若x是奇数，则执行3x + 1的操作。重复以上步骤，最终都会使得数字回到1。这个过程的数字变化就像冰雹，一路上上下下，最终总是落回地面（数值1），因此得名冰雹猜想。﻿
+        
+    \end{definition}
+
+    现在给你一个正整数n，如果n是偶数，则除以2，如果n是奇数，则乘三加一。
+    
+
+\subsection{注意}
+    你需要注意的是，现在已经给出了输入和输出，不需要您去完成任何有关输入输出的代码，只需要在TODO和分界线中间去实现具体的功能，我们鼓励去尝试一些有创新意义的做法，比如使用位运算。
+
+\subsection{得分}
+    最终只需要将自己的cpp文件提交到cg平台上即可，会根据你的实现来进行评定分数，但更期望你在测试前已经自己尝试了很多测试案例，然后才去提交结果。

@@ -1,0 +1,149 @@
+\chapter{lab1 素数分析器}
+\begin{center}
+    \textcolor[RGB]{255, 0, 0}{\faHeart}无畏孤单，因为这个世界上，肯定有一个人正努力的走向你.\textcolor[RGB]{255, 0, 0}{\faHeart}
+\end{center}
+\rightline{——《龙猫》}
+\vspace{-5pt}
+\begin{center}
+    \pgfornament[width=0.36\linewidth,color=lsp]{88}
+\end{center}
+
+
+\section{介绍}
+    在本实验中，你将创建一个素数分布器，一个素数分布器可以有多重多样的功能，比如判断一个数是否是素数，寻找1到n中的所有素数，输出素数之和等功能
+
+\subsection{项目}
+    下载lab1.rar文件后，你将看到以下的结构目录:
+    \begin{itemize}
+        \item cmake-build-debug
+        \item CMakeLists.txt
+        \item Lab1.cpp
+    \end{itemize}
+\subsection{学习内容}
+    lab1的学习内容较lab0较为庞大，知识量也较为多，请注意不要投机取巧采用一些简单的方式进行运算，而是强迫自己使用文档想要教给你的东西
+
+    \begin{itemize}
+        \item 素数的判断以及优化
+        \item 如何使用动态数组vector的一些基本知识
+        \item 如何使用迭代器以及基于范围的for循环
+        \item 如何合理的使用头文件中的各种强大函数
+    \end{itemize}
+
+\subsection{完成内容}
+    逐步is\_prime(),memory\_prime,iteration(),sum()等多个函数
+
+
+\section{Getting Started}
+
+\subsection{Phrase 1}
+    执行is\_prime,这个函数能够帮助我们去判断一个数是否是素数,他需要一个参数:
+
+\begin{itemize}
+    \item x:传入一个任意的自然数
+\end{itemize}
+
+    is\_prime函数，若一个数为素数则返回true，若一个数是合数或者既不是质数也不是合数则返回false
+
+\begin{axiom}{Hint}
+\begin{itemize}
+    \item 对于一个数n来说，我们需要从2开始判断是否能够整除该数，这个数如果能够整除n，则存在因子，不是素数。
+    \item 从某种意义上将，我们只需要遍历到$\sqrt{n}$即可，不需要遍历到n，可以想想为什么。
+\end{itemize}
+\end{axiom}
+
+\subsection{Phrase 2}
+    执行memory\_prime函数，能够将1到n中所有的素数存储在一个叫primes的数组中，但是根据常规的方法，你可以想到，假设我这个n是非常大的，int以内的素数大约有一亿个，我需要开一个这么大的数组，但如果我的n很小，又会导致我开的一亿大小的数组被浪费掉了很多空间，所以我们这里引入动态数组的概念。
+
+\begin{definition}[vector] \label{def:int2} 
+vector 是 C++ 标准模板库（STL）中的动态数组。
+和普通数组不同，vector 的长度可以动态增长或缩小。
+内存是连续分配的，所以可以像数组一样通过下标访问元素。
+\end{definition}
+
+你可能需要以下知识: 
+\begin{macboxd}{}
+\begin{lstlisting}[language = c++]
+    vector<int> primes; //初始化一个动态数组,叫primes
+    int num ; cin >> num ;
+    primes.push_back(num); //向primes中插入一个num.
+\end{lstlisting}
+\end{macboxd}
+该函数有两个参数: 
+\begin{itemize}
+    \item vector<int>primes,传入一个你需要修改的动态数组，向其中插入所有的素数
+    \item n你需要插入的范围的上确界。
+\end{itemize}
+
+
+\subsection{Phrase 3}
+    \subsubsection{基于范围的for循环}
+    执行iteration函数，但是你发现有两个这样类型的函数，但是一个后面使用了for循环，这里我们的实验要求使用一种特殊的for循环，称为基于范围的for循环，用于遍历其中的元素。可以理解成从一个数组中取出一个值，然后对其操作。
+
+    你可能需要以下的代码形式:
+
+\begin{macboxd}{}
+    \begin{lstlisting}
+        for(const int & x : v) 
+        {
+            cout << x ; 
+        }
+    \end{lstlisting}
+\end{macboxd}
+    使用冒号来分割，可以理解成v中的元素取出来到了x里面，然后完成输出的操作之后，自动的进行下一个数的操作，继续输出，但是这里注意的是const和\& 符号，其中const确保了里面的值不会被修改，而\& 是需要修改v中值的时候用的。\sout{这不左右脑互相博弈吗?} 这里的\& 起到的作用是防止在正常遍历过程中产生大量的副本，其实就是值传递的本质，而引用传递会确保不会产生副本加快程序的运行速度。
+    \subsubsection{使用迭代器进行迭代}
+    对于第二个版本的迭代你需要一个叫迭代器的功能来实现，说白了就是指向第一个数的指针
+\begin{definition}[迭代器] \label{def:int2} 
+迭代器（iterator）是 STL（标准模板库）中的一个“泛化指针”。
+它的作用是 用统一的方式访问容器里的元素，而不用关心容器底层是数组、链表、树还是哈希表。
+可以把迭代器理解为 指向容器中元素的对象。
+\end{definition}
+请参考一下代码进行迭代器的循环使用
+\begin{macboxd}{}
+    \begin{lstlisting}
+#include <vector>
+#include <iostream>
+using namespace std;
+
+int main() {
+    vector<int> v = {1, 2, 3, 4};
+    // 定义迭代器
+    vector<int>::iterator it;
+    // 让迭代器指向容器开头
+    it = v.begin();
+    cout << *it << endl; // 输出 1
+    it++ ;
+    cout << *it << endl ; // 输出2 
+
+    it = v.end() ;
+    cout << *it << endl ; // 输出4
+}
+
+    \end{lstlisting}
+\end{macboxd}
+
+ps: 最终输出格式为1 2 3 4 5这样，中间用空格隔开然后占用一行。
+\subsection{Phrase 4}
+
+实现sum函数，我想这个时候就有很多人要说了，sum函数遍历数组即可实现，这里我们采用比较现代化的实现，c++库中有非常多好用的多函数，我们的实验部分不需要大家去思考很多高级的算法，只需要去知道有这个东西，毕竟实际开发中是不需要写很多已有的东西的。
+
+\begin{itemize}
+\item 首先请在头部写好这个函数需要的头文件\#include <numeric>
+\end{itemize}
+
+请使用函数accumulate(first,end,init)来实现求和的功能，该函数有三个参数
+第一个参数是指向数组头部的迭代器，第二个是指向尾部的迭代器，第三个是求和的初始值。
+
+
+\section{submit}
+\subsection{提交地点和方式}
+    请将你的最终代码文件提交到cg平台，只需要提交cpp后缀的文件即可，其他的文件不需要提交。
+\subsection{credit}
+    请确保所有文件均为自己编写，遇到不会的可以去查询，但是切勿抄袭他人成果，只有自己努力去写了，不会的去问了，才能真正学到很多知识。
+
+\section{References}
+    \begin{itemize}
+        \item \href{https://blog.csdn.net/2203_76003626/article/details/140750179?ops_request_misc=elastic_search_misc&request_id=255995d2ac9993b8608727220351c606&biz_id=0&utm_medium=distribute.pc_search_result.none-task-blog-2~all~top_click~default-2-140750179-null-null.142^v102^pc_search_result_base3&utm_term=vector&spm=1018.2226.3001.4187}{有关vector的一些使用}
+
+        \item \href{https://blog.csdn.net/qq_45254369/article/details/127501273?ops_request_misc=elastic_search_misc&request_id=7337f3ebde1d19c75b0bf7c546f39ccc&biz_id=0&utm_medium=distribute.pc_search_result.none-task-blog-2~all~top_positive~default-1-127501273-null-null.142^v102^pc_search_result_base3&utm_term=%E5%9F%BA%E4%BA%8E%E8%8C%83%E5%9B%B4%E7%9A%84for%E5%BE%AA%E7%8E%AF&spm=1018.2226.3001.4187}{基于范围的for循环使用}
+
+    \end{itemize}

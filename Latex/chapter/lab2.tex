@@ -1,0 +1,150 @@
+\chapter{lab2 AES加密}
+\begin{center}
+    \textcolor[RGB]{255, 0, 0}{\faHeart}无畏孤单，因为这个世界上，肯定有一个人正努力的走向你.\textcolor[RGB]{255, 0, 0}{\faHeart}
+\end{center}
+\rightline{——《龙猫》}
+\vspace{-5pt}
+\begin{center}
+    \pgfornament[width=0.36\linewidth,color=lsp]{88}
+\end{center}
+
+
+\section{介绍}
+    AES（Advanced Encryption Standard，高级加密标准）是一种对称分组加密算法，目前广泛应用于文件加密、通信加密（如HTTPS、VPN）、无线网络安全（如WPA2/WPA3）等场景,
+    但由于其具体实现原理复杂，我们只对明文做部分的加密.  
+
+
+\subsection{项目}
+    下载lab2.rar文件后，你将看到以下的结构目录:
+    \begin{itemize}
+        \item cmake-build-debug
+        \item CMakeLists.txt
+        \item Lab2.cpp
+    \end{itemize}
+\subsection{学习内容}
+    lab2的更多操作作用在数组上，学习一些有关数组的简单替换操作
+
+    \begin{itemize}
+        \item 一维数组转二维数组
+        \item 数组的移动
+        \item 二进制异或
+        \item 二维vector的使用
+    \end{itemize}
+
+\subsection{完成内容}
+    逐步marice(),xor\_key(),replace\_value(),move\_matrix(),shiftleft() 等多个函数
+
+
+\section{Getting Started}
+    
+    在输入时你将得到一个字符串，请将其用名为v\_str的动态数组将其存储.
+    \textbf{请注意} 从str中取出的是char字符，需要转成其ascii码。
+    例如 :
+    输入:sdjk
+    数组内存的是:115 100 106 107
+\subsection{Phrase 1}
+    执行marice(),这个函数能将我们的矩阵转成二维的，这里使用vector<vector<int>> 的嵌套形式，仔细想想普通二维数组的使用方法
+    这个函数有一个参数
+
+\begin{itemize}
+    \item v:传入的int数组
+\end{itemize}
+
+AES加密的数组是非常奇特的，他不是正常的排序方式，而是下面的方式
+
+\[
+\begin{bmatrix}
+1 & 2 & 3 & 4 & 5 & 6 & 7 & 8 & 9
+\end{bmatrix}
+\;\;\longrightarrow\;\;
+\begin{bmatrix}
+1 & 4 & 7 \\
+2 & 5 & 8 \\
+3 & 6 & 9
+\end{bmatrix}
+\]
+
+
+\subsection{Phrase 2}
+    
+    执行xor\_key函数，将str这个明文秘钥和key这个系统给出的秘钥进行相应位置的二进制操作(即异或)，测试数据中没有给出任何的两个二维数组大小不相同的情况，请放心的对相应位置进行异或操作。最终返回一个新的异或数组
+    该函数的参数列表:
+    \begin{itemize}
+        \item a : 明文秘钥的ascii二维数组
+        \item b : key秘钥的ascii二维数组
+    \end{itemize}
+
+\subsection{Phrase 3}
+
+    执行replace\_value() ,该函数的具体作用主要是对照S\_BOX表，将获得的异或矩阵根据低八位进行替换，用一点专业的术语就是，使用最低八位的二进制数字映射成S\_BOX表中的新十六进制数
+    这个映射的思想叫做哈希函数。
+
+\begin{definition}[哈希函数] \label{def:int2} 
+哈希函数是一种把任意长度的输入（关键字、数据）映射为固定长度输出（哈希值、散列值）的函数。
+\end{definition}
+
+    该函数有一个参数:
+    \begin{itemize}
+        \item v: 一个异或之后的二维数组.
+    \end{itemize}
+
+由于我们本题的S\_BOX表使用的是256个数的，所以请一定要限制自己的矩阵每个数在0到255的范围，这个操作可以通过一个数与0XFF取与来进行.
+
+
+
+
+\subsection{Phrase 4}
+    执行move\_matrix()函数,将二维数组中的第i行数向左移动i个位置，请时刻记住，移动操作是一个可以抽象出来的东西，这也是c++最重要的
+    抽象思想，在移动过程会使用shiftleft函数，而不是写一大堆的for循环。
+
+\begin{definition}[抽象] \label{def:int2} 
+在 C++（以及面向对象编程）中，抽象（Abstraction）
+ 是指把对象的共性和本质特征提取出来，忽略不相关的细节，只关注对外提供的功能和行为。
+\end{definition}
+
+
+1. move\_matrix函数有一个参数: 
+\begin{itemize}
+    \item v: 传入的需要移动的二维数组
+\end{itemize}
+
+2. shiftleft函数有两个参数:
+\begin{itemize}
+    \item row: 传入需要移动的每行数组 
+    \item step: 需要移动的位数
+\end{itemize}
+
+提升版本：如果觉得正常的移动难不倒你，请使用algorithm中的rotate函数进行移动,其中第一个参数是指向头部的迭代器，第二个参数是指向新头部的迭代器，第三个参数是指向尾部的迭代器，如果使用的话
+请参考下面这段代码
+
+\begin{macboxd}{}
+\begin{lstlisting}[language = c++]
+#include <iostream>
+#include <algorithm>
+#include <vector>
+int main() {
+    std::vector<int> v = {1, 2, 3, 4, 5};
+
+    // 将前两位元素移动到末尾
+    std::rotate(v.begin(), v.begin() + 2, v.end());
+
+    for (int x : v) {
+        std::cout << x << " "; // 输出3 4 5 1 2
+    }
+}
+\end{lstlisting}
+\end{macboxd}
+
+
+
+\section{submit}
+\subsection{提交地点和方式}
+    请将你的最终代码文件提交到cg平台，只需要提交cpp后缀的文件即可，其他的文件不需要提交。
+\subsection{credit}
+    请确保所有文件均为自己编写，遇到不会的可以去查询，但是切勿抄袭他人成果，只有自己努力去写了，不会的去问了，才能真正学到很多知识。
+
+\section{References}
+    \begin{itemize}
+        \item \href{https://blog.csdn.net/likeqing1027520/article/details/137024097?ops_request_misc=elastic_search_misc&request_id=99ec8807c8bb0a69c293ebb5498e3182&biz_id=0&utm_medium=distribute.pc_search_result.none-task-blog-2~all~top_positive~default-1-137024097-null-null.142^v102^pc_search_result_base3&utm_term=AES%E5%8A%A0%E5%AF%86&spm=1018.2226.3001.4187}{AES加密的实现流程}
+        \item \href{https://blog.csdn.net/weixin_45031801/article/details/137477841?ops_request_misc=elastic_search_misc&request_id=99c5962aa2f4173a9127d9a408eac24f&biz_id=0&utm_medium=distribute.pc_search_result.none-task-blog-2~all~top_positive~default-1-137477841-null-null.142^v102^pc_search_result_base3&utm_term=%E4%BA%8C%E7%BB%B4vector&spm=1018.2226.3001.4187}{二维vector数组的使用技巧}
+    \end{itemize}
